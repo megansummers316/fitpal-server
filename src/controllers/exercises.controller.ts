@@ -4,6 +4,8 @@ import express, { Request, Response, Router } from "express";
 //model import for CRUD
 import Exercise from "../models/exercise.model.js";
 
+import { verifyToken } from "../middleware/auth.js";
+
 // create router to map url requests to correct methods
 const router: Router = express.Router();
 
@@ -90,7 +92,7 @@ router.get('/:id', async (req: Request, res: Response) => {
  *       404:
  *         description: Exercise not found
  */
-router.post('/', async (req: Request,  res: Response) => {
+router.post('/', verifyToken, async (req: Request,  res: Response) => {
     // validate request body
     if (!req.body) {
         return res.status(400).json({ err: 'Invalid Request Body' });
@@ -133,7 +135,7 @@ router.post('/', async (req: Request,  res: Response) => {
  *       404:
  *         description: Exercise not found
  */
-router.put('/:id', async (req: Request,  res: Response) => {
+router.put('/:id', verifyToken, async (req: Request,  res: Response) => {
     // search array for id in url param
     const exercise = await Exercise.findById(req.params.id);
 
@@ -166,7 +168,7 @@ router.put('/:id', async (req: Request,  res: Response) => {
  *       404:
  *         description: Not found
  */
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', verifyToken, async (req: Request, res: Response) => {
     const exercise = await Exercise.findById(req.params.id);
 
     if (exercise == null) return res.status(404).json({err: 'Exercise Not Found'});

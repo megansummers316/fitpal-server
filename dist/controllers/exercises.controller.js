@@ -2,6 +2,7 @@
 import express from "express";
 //model import for CRUD
 import Exercise from "../models/exercise.model.js";
+import { verifyToken } from "../middleware/auth.js";
 // create router to map url requests to correct methods
 const router = express.Router();
 /**
@@ -84,7 +85,7 @@ router.get('/:id', async (req, res) => {
  *       404:
  *         description: Exercise not found
  */
-router.post('/', async (req, res) => {
+router.post('/', verifyToken, async (req, res) => {
     // validate request body
     if (!req.body) {
         return res.status(400).json({ err: 'Invalid Request Body' });
@@ -125,7 +126,7 @@ router.post('/', async (req, res) => {
  *       404:
  *         description: Exercise not found
  */
-router.put('/:id', async (req, res) => {
+router.put('/:id', verifyToken, async (req, res) => {
     // search array for id in url param
     const exercise = await Exercise.findById(req.params.id);
     if (exercise == null) {
@@ -155,7 +156,7 @@ router.put('/:id', async (req, res) => {
  *       404:
  *         description: Not found
  */
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', verifyToken, async (req, res) => {
     const exercise = await Exercise.findById(req.params.id);
     if (exercise == null)
         return res.status(404).json({ err: 'Exercise Not Found' });

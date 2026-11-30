@@ -56,7 +56,7 @@ router.post('/login', async (req, res) => {
         const authToken = generateToken(result.user);
         //store jwt in secure httpOnly cookie (returned automatically to client with response)
         setTokenCookie(res, authToken);
-        return res.status(200).json(result.user);
+        return res.status(200).json(result.user.username);
     }
     catch (err) {
         return res.status(401).json('Invalid Login');
