@@ -8,9 +8,11 @@ import swaggerUI from "swagger-ui-express";
 import cors from "cors";
 import passport from "passport";
 import cookieParser from "cookie-parser"; // read cookies with JWT
+import { Strategy, ExtractJwt } from "passport-jwt";
 // local file imports
 import exercises from './controllers/exercises.controller.js';
 import User from './models/user.model.js';
+import users from './controllers/users.controller.js';
 // create new express application
 const app = express();
 app.use(express.json()); //bodyParser.json());
@@ -26,6 +28,25 @@ passport.use(User.createStrategy());
 //enable session mgmt for users
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
+//jwt config
+const jwtOptions = {
+    jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+    secretOrKey: process.env.JWT_SECRET
+};
+//jwt strategy
+const strategy = new Strategy(jwtOptions, async (jwtPayload, callback) => {
+    try {
+        //look up user id in jwt payload
+        const user = await User.findById(jwtPayload.id);
+        if (!user)
+            throw new Error('Unauthorized'); //user not found
+        return callback(null, user); //user found, return user
+    }
+    catch (err) {
+        return callback(err, false);
+    }
+});
+passport.use(strategy);
 //cors config - allow our react client to make api calls
 app.use(cors({
     origin: process.env.CLIENT_DOMAIN,
@@ -47,6 +68,7 @@ const openApiSpecs = swaggerJSDoc(swaggerSpec);
 app.use('/api/docs', swaggerUI.serve, swaggerUI.setup(openApiSpecs));
 // map urls to appropriate controllers
 app.use('/api/v1/exercises', exercises);
+app.use('/api/v1/users', users);
 // start server. use random port on render server w/4000 as fallback
 const port = process.env.PORT || 4000;
 app.listen(port, () => {
