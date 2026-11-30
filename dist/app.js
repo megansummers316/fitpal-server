@@ -6,16 +6,26 @@ import mongoose from "mongoose";
 import swaggerJSDoc from "swagger-jsdoc";
 import swaggerUI from "swagger-ui-express";
 import cors from "cors";
+import passport from "passport";
+import cookieParser from "cookie-parser"; // read cookies with JWT
 // local file imports
 import exercises from './controllers/exercises.controller.js';
+import User from './models/user.model.js';
 // create new express application
 const app = express();
 app.use(express.json()); //bodyParser.json());
+app.use(cookieParser());
 //mongoose db connection
 const db = process.env.DB || '';
 mongoose.connect(db, {})
     .then((res) => console.log('Connected to MongoDB'))
     .catch((err) => console.log(`Connection error: ${err}`));
+//passport config for authentication
+app.use(passport.initialize());
+passport.use(User.createStrategy());
+//enable session mgmt for users
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
 //cors config - allow our react client to make api calls
 app.use(cors({
     origin: process.env.CLIENT_DOMAIN,
